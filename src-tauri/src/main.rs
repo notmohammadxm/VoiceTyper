@@ -113,14 +113,16 @@ fn log_line(s: &Settings, msg: &str) {
 
 fn position_pill(app: &AppHandle, pos: u8) {
     if let Some(win) = app.get_webview_window("pill") {
+        let _ = win.set_shadow(false);
         if let Ok(Some(mon)) = win.primary_monitor() {
             let size = mon.size();
-            let w_size = win.outer_size().unwrap_or(tauri::PhysicalSize::new(520, 120));
+            let scale = mon.scale_factor();
+            let w_size = win.outer_size().unwrap_or(tauri::PhysicalSize::new((360.0 * scale) as u32, (72.0 * scale) as u32));
             let x = (size.width as i32 - w_size.width as i32) / 2;
             let y = if pos == 1 {
-                10
+                (10.0 * scale) as i32
             } else {
-                size.height as i32 - w_size.height as i32 - 52
+                size.height as i32 - w_size.height as i32 - (52.0 * scale) as i32
             };
             let _ = win.set_position(PhysicalPosition::new(x, y));
         }
@@ -137,11 +139,16 @@ fn start_recording(app: &AppHandle, st: &Arc<SharedState>) {
         return;
     };
 
-    let config = cpal::StreamConfig {
-        channels: 1,
-        sample_rate: cpal::SampleRate(16000),
-        buffer_size: cpal::BufferSize::Default,
+    let default_cfg = match device.default_input_config() {
+        Ok(c) => c,
+        Err(_) => {
+            let _ = app.emit("pill-state", serde_json::json!({ "state": "error", "msg": "Microphone config error" }));
+            return;
+        }
     };
+    let in_rate = default_cfg.sample_rate().0;
+    let in_ch = default_cfg.channels() as usize;
+    let config: cpal::StreamConfig = default_cfg.into();
 
     st.pcm.lock().unwrap().clear();
     st.rec_stop.store(false, Ordering::SeqCst);
@@ -161,14 +168,27 @@ fn start_recording(app: &AppHandle, st: &Arc<SharedState>) {
     let app_clone = app.clone();
 
     std::thread::spawn(move || {
+        let mut phase: f64 = 0.0;
+        let step: f64 = in_rate as f64 / 16000.0;
         let stream = device.build_input_stream(
             &config,
-            move |data: &[i16], _: &cpal::InputCallbackInfo| {
+            move |data: &[f32], _: &cpal::InputCallbackInfo| {
+                let frames = data.len() / in_ch;
+                if frames == 0 { return; }
+                let mut peak: f32 = 0.0;
                 if let Ok(mut buf) = pcm_ref.lock() {
-                    buf.extend_from_slice(data);
+                    while (phase as usize) < frames {
+                        let idx = (phase as usize) * in_ch;
+                        let mut sum = 0.0f32;
+                        for c in 0..in_ch { sum += data[idx + c]; }
+                        let mono = (sum / in_ch as f32).clamp(-1.0, 1.0);
+                        peak = peak.max(mono.abs());
+                        buf.push((mono * 32767.0) as i16);
+                        phase += step;
+                    }
+                    phase -= frames as f64;
                 }
-                let peak = data.iter().map(|s| s.unsigned_abs()).max().unwrap_or(0) as f32;
-                let lvl = (peak / 12000.0).min(1.0);
+                let lvl = (peak * 2.5).min(1.0);
                 let _ = app_clone.emit("audio-level", lvl);
             },
             |_err| {},

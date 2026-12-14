@@ -13,8 +13,8 @@ body.theme-1 { --c1: #10b981; --c2: #34d399; --c3: #6ee7b7; }
 body.theme-2 { --c1: #8b5cf6; --c2: #a78bfa; --c3: #c4b5fd; }
 
 #glow {
-  position: absolute; top: 34px; left: 50%; width: 220px; height: var(--h); margin-left: -110px;
-  border-radius: 40px; filter: blur(22px); opacity: 0; pointer-events: none;
+  position: absolute; top: 16px; left: 50%; width: 220px; height: var(--h); margin-left: -110px;
+  border-radius: 40px; filter: blur(18px); opacity: 0; pointer-events: none;
   background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
   transition: width .5s var(--spring), margin-left .5s var(--spring), opacity .35s var(--ease);
 }
@@ -22,7 +22,7 @@ body.theme-2 { --c1: #8b5cf6; --c2: #a78bfa; --c3: #c4b5fd; }
 #glow.err { background: linear-gradient(90deg, #ef4444, #f87171); opacity: .45; }
 
 #island {
-  position: absolute; top: 34px; left: 50%; transform: translateX(-50%) scale(.85);
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%) scale(.85);
   width: 240px; height: var(--h); border-radius: calc(var(--h) / 2);
   background: linear-gradient(180deg, rgba(28, 30, 40, .92), rgba(14, 15, 20, .95));
   box-shadow: 0 8px 28px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(255, 255, 255, .09);
