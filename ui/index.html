@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice Typer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="glow"></div>
+<div id="island">
+  <div class="view" data-view="recording">
+    <span class="rec-dot"></span>
+    <div id="bars">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <span id="rec-time">0.0s</span>
+    <span class="dim">Esc</span>
+  </div>
+
+  <div class="view" data-view="processing">
+    <span class="spinner"></span>
+    <span class="strong">Recognizing...</span>
+  </div>
+
+  <div class="view" data-view="error" id="err-view" title="Click to retry">
+    <span class="err-dot">!</span>
+    <span id="err-msg">Error</span>
+    <span class="retry-tag">Retry</span>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Default capabilities for Voice Typer","local":true,"windows":["pill","settings"],"permissions":["core:default","core:event:default","core:window:default"]}}
